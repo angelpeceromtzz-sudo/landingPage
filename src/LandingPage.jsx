@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import {
   ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, ClipboardList,
-  Code2, FileText, GitBranch, Github, Menu, Play, ShieldCheck,
+  Code2, GitBranch, Github, Menu, Play, ShieldCheck,
   Sparkles, Users, X,
 } from 'lucide-react';
 import CONFIG from './config';
@@ -29,7 +29,6 @@ const team = [
     image: fotoAngel,
     portfolio: 'https://angelpmtz.vercel.app/',
     className: 'angel',
-    number: '01',
   },
   {
     name: 'Jorge Martínez',
@@ -41,7 +40,6 @@ const team = [
     image: fotoJorge,
     portfolio: 'https://portafolio-jorge-martinez.vercel.app/',
     className: 'jorge',
-    number: '02',
   },
   {
     name: 'Gustavo Gallegos',
@@ -53,16 +51,23 @@ const team = [
     image: fotoGustavo,
     portfolio: 'https://portafolio-gg.vercel.app/',
     className: 'gustavo',
-    number: '03',
   },
 ];
 
 const steps = [
-  { number: '01', icon: ClipboardList, title: 'Entendemos', text: 'Escuchamos la necesidad, definimos requisitos y priorizamos el trabajo.' },
-  { number: '02', icon: GitBranch, title: 'Organizamos', text: 'Dividimos el trabajo en ciclos cortos con objetivos y responsables claros.' },
-  { number: '03', icon: Code2, title: 'Construimos', text: 'Desarrollamos en equipo y usamos agentes de IA como apoyo en tareas concretas.' },
-  { number: '04', icon: ShieldCheck, title: 'Comprobamos', text: 'Revisamos resultados, probamos los flujos y corregimos antes de entregar.' },
+  { icon: ClipboardList, title: 'Entendemos', text: 'Escuchamos la necesidad, definimos requisitos y priorizamos el trabajo.' },
+  { icon: GitBranch, title: 'Organizamos', text: 'Dividimos el trabajo en ciclos cortos con objetivos y responsables claros.' },
+  { icon: Code2, title: 'Construimos', text: 'Desarrollamos en equipo y usamos agentes de IA como apoyo en tareas concretas.' },
+  { icon: ShieldCheck, title: 'Comprobamos', text: 'Revisamos resultados, probamos los flujos y corregimos antes de entregar.' },
 ];
+
+function ProgressDots({ total, active, className = '' }) {
+  return (
+    <span className={'progress-dots ' + className} aria-hidden="true">
+      {Array.from({ length: total }, (_, index) => <i className={index <= active ? 'is-on' : ''} key={index} />)}
+    </span>
+  );
+}
 
 function TeamPortrait({ member, index, progress, isDesktop }) {
   const reduceMotion = useReducedMotion();
@@ -110,7 +115,6 @@ function Header() {
           <a href="#metodo" onClick={close}>Cómo trabajamos</a>
           <a href="#equipo" onClick={close}>El equipo</a>
           <a href="#recursos" onClick={close}>Recursos</a>
-          <a className="nav-action" href={CONFIG.SPA} target="_blank" rel="noopener noreferrer" onClick={close}>Ver plataforma <ArrowUpRight size={15} /></a>
         </nav>
         <button className="menu-toggle" type="button" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? <X size={23} /> : <Menu size={23} />}
@@ -131,11 +135,10 @@ function HeroPreview() {
         <div className="preview-topbar">
           <span className="preview-dots" aria-hidden="true"><i /><i /><i /></span>
           <span>clubsunid.com.mx</span>
-          <a href={viewUrl} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${view.label} en Clubs UNID`}><ArrowUpRight size={15} /></a>
+          <span className="preview-topbar-action" aria-hidden="true"><ArrowUpRight size={15} /></span>
         </div>
-        <a className="preview-screen-link" href={viewUrl} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${view.label} en la página real de Clubs UNID`}>
+        <a className="preview-screen-link" href={viewUrl} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${view.label} en Clubs UNID`}>
           <img src={view.image} alt={view.description} />
-          <span className="preview-open">Ver pantalla real <ArrowUpRight size={15} /></span>
         </a>
         <div className="preview-tabs" role="group" aria-label="Elegir pantalla de Clubs UNID">
           {productViews.map((item, index) => (
@@ -214,18 +217,17 @@ export default function LandingPage() {
         <section className="hero-section">
           <div className="hero-grid container">
             <div className="hero-copy">
-              <span className="hero-kicker"><span className="live-dot" /> GRUPO ATHLOS · UNID CAMPECHE</span>
+              <span className="hero-kicker">GRUPO ATHLOS · UNID CAMPECHE</span>
               <h1>Los clubes<br />también crean<br /><span>comunidad.</span></h1>
               <p>Clubs UNID conecta a estudiantes con clubes y actividades para descubrir experiencias, participar y hacer comunidad fuera del aula.</p>
               <div className="hero-actions">
-                <a className="button button-primary" href={CONFIG.SPA} target="_blank" rel="noopener noreferrer">Explorar la plataforma <ArrowUpRight size={18} /></a>
                 <a className="button button-text" href="#proyecto">Conocer el proyecto <ArrowDown size={17} /></a>
               </div>
-              <div className="hero-footnote"><span>Diseñado para estudiantes, líderes de clubes y gestión institucional.</span><a href={CONFIG.REPOSITORIO} target="_blank" rel="noopener noreferrer"><Github size={15} /> Ver código</a></div>
+              <div className="hero-footnote"><span>Diseñado para estudiantes, líderes de clubes y gestión institucional.</span></div>
             </div>
             <HeroPreview />
           </div>
-          <div className="hero-bottom container"><span>01 / EL PROYECTO</span><span>DESLIZA PARA EXPLORAR <ArrowDown size={15} /></span></div>
+          <div className="hero-bottom container"><span className="hero-bottom-label"><i className="inline-dot" aria-hidden="true" /> EL PROYECTO</span><span>DESLIZA PARA EXPLORAR <ArrowDown size={15} /></span></div>
         </section>
 
         <ScrollStory />
@@ -235,14 +237,13 @@ export default function LandingPage() {
             <div className="intro-left" data-scroll-reveal>
               <SectionHeading eyebrow="UNA PLATAFORMA, MÁS CONEXIONES" title={<>De encontrar un club<br />a formar parte de él.</>} />
               <p className="intro-description">Clubs UNID es una plataforma web para explorar clubes y actividades, recibir postulaciones y acompañar el proceso de selección. También ofrece herramientas para la gestión de clubes y la consulta institucional.</p>
-              <a className="inline-link" href={CONFIG.SPA} target="_blank" rel="noopener noreferrer">Abrir Clubs UNID <ArrowUpRight size={17} /></a>
             </div>
             <div className="journey-card" data-scroll-reveal>
-              <div className="journey-top"><span>EL RECORRIDO</span><span>01 — 04</span></div>
-              <div className="journey-row"><span className="journey-icon"><Users size={21} /></span><div><b>Descubre</b><small>Explora clubes, actividades y horarios.</small></div><span>01</span></div>
-              <div className="journey-row"><span className="journey-icon"><ClipboardList size={21} /></span><div><b>Postúlate</b><small>Envía tu interés desde un solo lugar.</small></div><span>02</span></div>
-              <div className="journey-row"><span className="journey-icon"><CalendarDays size={21} /></span><div><b>Participa</b><small>Sigue convocatorias y oportunidades de ingreso.</small></div><span>03</span></div>
-              <div className="journey-row"><span className="journey-icon"><Sparkles size={21} /></span><div><b>Crece en comunidad</b><small>Conecta con las actividades de tu club.</small></div><span>04</span></div>
+              <div className="journey-top"><span>EL RECORRIDO</span><ProgressDots total={4} active={3} /></div>
+              <div className="journey-row"><span className="journey-icon"><Users size={21} /></span><div><b>Descubre</b><small>Explora clubes, actividades y horarios.</small></div><span className="journey-check"><Check size={16} /></span></div>
+              <div className="journey-row"><span className="journey-icon"><ClipboardList size={21} /></span><div><b>Postúlate</b><small>Envía tu interés desde un solo lugar.</small></div><span className="journey-check"><Check size={16} /></span></div>
+              <div className="journey-row"><span className="journey-icon"><CalendarDays size={21} /></span><div><b>Participa</b><small>Sigue convocatorias y oportunidades de ingreso.</small></div><span className="journey-check"><Check size={16} /></span></div>
+              <div className="journey-row"><span className="journey-icon"><Sparkles size={21} /></span><div><b>Crece en comunidad</b><small>Conecta con las actividades de tu club.</small></div><span className="journey-check"><Check size={16} /></span></div>
               <div className="journey-end"><span>✳</span><span>Un espacio para llevar la vida de los clubes más lejos.</span></div>
             </div>
           </div>
@@ -256,9 +257,9 @@ export default function LandingPage() {
             </div>
             <div className="steps-scroll" ref={stepsRef}>
               <div className="steps-sticky">
-                <div className="steps-stage-label" aria-hidden="true"><span>EL PROCESO</span><span>{String(activeStep + 1).padStart(2, '0')} / 04</span></div>
+                <div className="steps-stage-label" aria-hidden="true"><span>EL PROCESO</span><ProgressDots total={4} active={activeStep} /></div>
                 <div className="steps-grid">
-                  {steps.map(({ number, icon: Icon, title, text }, index) => <article className={'step-card ' + (index === activeStep ? 'is-active' : index < activeStep ? 'is-complete' : '')} key={number}><div className="step-card-top"><span>{number} / 04</span><Icon size={23} strokeWidth={1.7} /></div><h3>{title}</h3><p>{text}</p></article>)}
+                  {steps.map(({ icon: Icon, title, text }, index) => <article className={'step-card ' + (index === activeStep ? 'is-active' : index < activeStep ? 'is-complete' : '')} key={title}><div className="step-card-top"><span className={'step-dot ' + (index <= activeStep ? 'is-on' : '')} aria-hidden="true" /><Icon size={23} strokeWidth={1.7} /></div><h3>{title}</h3><p>{text}</p></article>)}
                   <motion.div className="steps-progress" style={{ scaleX: stepsProgress }} aria-hidden="true" />
                 </div>
                 <div className="scrum-band" ref={scrumRef}>
@@ -285,11 +286,11 @@ export default function LandingPage() {
 
         <section className="team-section" id="equipo" ref={teamRef}>
           <div className="container">
-            <div className="team-head" data-scroll-reveal><SectionHeading eyebrow="EL EQUIPO DETRÁS DE CLUBS UNID" title={<>Grupo Athlos.<br />Tres personas, una visión.</>} text="Áthlos significa competencia, logro o hazaña deportiva. Ángel, Jorge y Gustavo combinan dirección, desarrollo y calidad para construir Clubs UNID." /><span className="team-count">EL EQUIPO <b>03</b></span></div>
+            <div className="team-head" data-scroll-reveal><SectionHeading eyebrow="EL EQUIPO DETRÁS DE CLUBS UNID" title={<>Grupo Athlos.<br />Tres personas, una visión.</>} text="Áthlos significa competencia, logro o hazaña deportiva. Ángel, Jorge y Gustavo combinan dirección, desarrollo y calidad para construir Clubs UNID." /><span className="team-count">EL EQUIPO <span className="team-dots" aria-hidden="true"><i /><i /><i /></span></span></div>
             <div className="team-progress-track" aria-hidden="true"><motion.div className="team-progress" style={{ scaleX: teamProgress }} /></div>
             <div className="team-grid">
               {team.map((member, index) => <article className={'team-card ' + member.className} key={member.name}>
-                <div className="team-card-top"><span>INTEGRANTE / {member.number}</span><span className="team-card-plus">✳</span></div>
+                <div className="team-card-top"><span>INTEGRANTE</span><span className="team-card-plus">✳</span></div>
                 <TeamPortrait member={member} index={index} progress={teamProgress} isDesktop={isDesktop} />
                 <h3>{member.name}</h3><p className="member-position">{member.position}</p><p className="member-summary">{member.summary}</p>
                 <div className="role-tags">{member.roles.map((role) => <span key={role}>{role}</span>)}</div>
@@ -305,7 +306,7 @@ export default function LandingPage() {
             <div className="resources-copy" data-scroll-reveal><SectionHeading dark eyebrow="CONOCE MÁS" title={<>El proyecto,<br /><span>de cerca.</span></>} text="Aquí tendrá su lugar el video del beneficiario. También puedes consultar el documento de requisitos y el código del proyecto." /><a className="inline-link light" href={srsDocumento} target="_blank" rel="noopener noreferrer">Consultar el SRS <ArrowUpRight size={17} /></a><a className="inline-link light repo-link" href={CONFIG.REPOSITORIO} target="_blank" rel="noopener noreferrer">Ver repositorio <Github size={17} /></a></div>
             <div className="resources-stack" data-scroll-reveal>
               <div className="video-card">
-                <div className="video-heading"><span><span className="small-dot" /> VIDEO DEL BENEFICIARIO</span><span>01 / 02</span></div>
+                <div className="video-heading"><span><span className="small-dot" /> VIDEO DEL BENEFICIARIO</span><span className="video-badge" aria-hidden="true"><Play size={14} /></span></div>
                 <div className="video-frame">
                   <video className="beneficiary-video" controls preload="metadata" playsInline aria-label="Video del beneficiario">
                     <source src={videoBeneficiario} type="video/mp4" />
@@ -314,13 +315,12 @@ export default function LandingPage() {
                 </div>
                 <div className="video-caption"><span>Video del beneficiario</span></div>
               </div>
-              <a className="document-card" href={srsDocumento} target="_blank" rel="noopener noreferrer"><span className="document-icon"><FileText size={26} /></span><span className="document-text"><small>02 / 02 · DOCUMENTACIÓN · V1.0</small><strong>Especificación de requisitos (SRS)</strong><span>Versión 1.0 del documento de requisitos, conforme a IEEE 830.</span></span><ArrowUpRight className="document-arrow" size={22} /></a>
             </div>
           </div>
         </section>
         <section className="closing-section"><div className="container closing-inner" data-scroll-reveal><div><span className="eyebrow"><span className="eyebrow-line" />EL SIGUIENTE PASO</span><h2>Descubre lo que<br /><em>podemos construir juntos.</em></h2></div><a className="button button-dark" href={CONFIG.SPA} target="_blank" rel="noopener noreferrer">Ir a Clubs UNID <ArrowUpRight size={18} /></a></div></section>
       </main>
-      <footer className="site-footer"><div className="container footer-inner"><a className="brand footer-brand" href="#inicio"><span className="brand-mark"><img src={logoLobo} alt="" /></span><span>Clubs UNID</span></a><p>Un proyecto de Grupo Athlos para UNID Campeche.</p><div className="footer-links"><a href="#equipo">Equipo</a><a href="#recursos">Recursos</a><a href={CONFIG.SPA} target="_blank" rel="noopener noreferrer">Plataforma <ArrowUpRight size={13} /></a></div><small>© {CONFIG.ANIO} Grupo Athlos</small></div></footer>
+      <footer className="site-footer"><div className="container footer-inner"><a className="brand footer-brand" href="#inicio"><span className="brand-mark"><img src={logoLobo} alt="" /></span><span>Clubs UNID</span></a><p>Un proyecto de Grupo Athlos para UNID Campeche.</p><div className="footer-links"><a href="#equipo">Equipo</a><a href="#recursos">Recursos</a></div><small>© {CONFIG.ANIO} Grupo Athlos</small></div><div className="container footer-note"><small>El nombre "Grupo Athlos" es provisional y se usa únicamente con fines educativos. No guarda relación con ninguna empresa o marca registrada que emplee el mismo nombre.</small></div></footer>
     </div>
   );
 }

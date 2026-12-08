@@ -308,7 +308,7 @@ export default function LandingPage() {
                 <div className="video-frame video-placeholder"><Play size={30} strokeWidth={1.5} /><span>Espacio reservado para el video</span></div>
                 <div className="video-caption"><span>Video del beneficiario · pendiente de incorporar</span></div>
               </div>
-              <a className="document-card" href={srsDocumento} target="_blank" rel="noopener noreferrer"><span className="document-icon"><FileText size={26} /></span><span className="document-text"><small>02 / 02 · DOCUMENTACIÓN · V0.9.2</small><strong>Especificación de requisitos (SRS)</strong><span>Versión disponible de julio de 2026; pendiente de actualizar.</span></span><ArrowUpRight className="document-arrow" size={22} /></a>
+              <a className="document-card" href={srsDocumento} target="_blank" rel="noopener noreferrer"><span className="document-icon"><FileText size={26} /></span><span className="document-text"><small>02 / 02 · DOCUMENTACIÓN · V1.0</small><strong>Especificación de requisitos (SRS)</strong><span>Versión 1.0 del documento de requisitos, conforme a IEEE 830.</span></span><ArrowUpRight className="document-arrow" size={22} /></a>
             </div>
           </div>
         </section>

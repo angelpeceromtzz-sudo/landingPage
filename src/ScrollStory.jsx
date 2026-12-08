@@ -27,6 +27,7 @@ const smooth = (start, end, value) => {
 };
 
 function drawSequence(canvas, loaded, progress) {
+  if (!canvas) return;
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
   if (!width || !height) return;
@@ -56,7 +57,8 @@ function drawSequence(canvas, loaded, progress) {
   ctx.fillRect(0, 0, width, height);
 
   const isMobile = width < 700;
-  const useMobileScreens = isMobile && loaded.mobileScreens.length === images.length && loaded.mobileScreens.every(Boolean);
+  const isReadyImage = (image) => Boolean(image && image.naturalWidth > 0 && image.naturalHeight > 0);
+  const useMobileScreens = isMobile && loaded.mobileScreens.length === images.length && loaded.mobileScreens.every(isReadyImage);
   const sequenceScreens = useMobileScreens ? loaded.mobileScreens : loaded.screens;
   const ringX = isMobile ? width * .5 : width * .68;
   const ringY = isMobile ? height * .42 : height * .5;
@@ -82,7 +84,10 @@ function drawSequence(canvas, loaded, progress) {
   const reveal = smooth(.15, .32, frame);
   if (!reveal) return;
   let screenHeight = useMobileScreens ? Math.min(height * .53, 460) : 0;
-  let screenWidth = useMobileScreens ? screenHeight * loaded.mobileScreens[0].naturalWidth / loaded.mobileScreens[0].naturalHeight : Math.min(width * (isMobile ? .89 : .58), 850);
+  const mobileAspect = useMobileScreens
+    ? loaded.mobileScreens[0].naturalWidth / loaded.mobileScreens[0].naturalHeight
+    : 9 / 16;
+  let screenWidth = useMobileScreens ? screenHeight * mobileAspect : Math.min(width * (isMobile ? .89 : .58), 850);
   if (!useMobileScreens) {
     screenHeight = screenWidth * 700 / 1100;
     if (screenHeight > height * (isMobile ? .45 : .72)) {
@@ -115,7 +120,7 @@ function drawSequence(canvas, loaded, progress) {
 
   const drawScreen = (index) => {
     const image = sequenceScreens[index];
-    if (image) ctx.drawImage(image, 0, 0, screenWidth, screenHeight);
+    if (isReadyImage(image)) ctx.drawImage(image, 0, 0, screenWidth, screenHeight);
   };
   const transitions = [[.34, .44], [.55, .65], [.76, .86]];
   const transitionIndex = transitions.findIndex(([start, end]) => frame >= start && frame < end);
@@ -157,14 +162,18 @@ export default function ScrollStory() {
   useEffect(() => {
     if (reduceMotion) return undefined;
     let cancelled = false;
-    const sources = [logoLobo, ...images, ...mobileImages.filter(Boolean)];
-    const loaded = sources.map((source, index) => {
+    const sources = [
+      { source: logoLobo, type: 'logo' },
+      ...images.map((source, imageIndex) => ({ source, type: 'desktop', imageIndex })),
+      ...mobileImages.flatMap((source, imageIndex) => source ? [{ source, type: 'mobile', imageIndex }] : []),
+    ];
+    const loaded = sources.map(({ source, type, imageIndex }) => {
       const image = new Image();
       image.onload = () => {
         if (cancelled) return;
-        if (index === 0) loadedRef.current.logo = image;
-        else if (index <= images.length) loadedRef.current.screens[index - 1] = image;
-        else loadedRef.current.mobileScreens[index - images.length - 1] = image;
+        if (type === 'logo') loadedRef.current.logo = image;
+        else if (type === 'desktop') loadedRef.current.screens[imageIndex] = image;
+        else loadedRef.current.mobileScreens[imageIndex] = image;
         drawSequence(canvasRef.current, loadedRef.current, progressRef.current);
       };
       image.src = source;

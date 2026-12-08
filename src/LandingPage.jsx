@@ -305,8 +305,15 @@ export default function LandingPage() {
             <div className="resources-stack" data-scroll-reveal>
               <div className="video-card">
                 <div className="video-heading"><span><span className="small-dot" /> VIDEO DEL BENEFICIARIO</span><span>01 / 02</span></div>
-                <div className="video-frame video-placeholder"><Play size={30} strokeWidth={1.5} /><span>Espacio reservado para el video</span></div>
-                <div className="video-caption"><span>Video del beneficiario · pendiente de incorporar</span></div>
+                <div className="video-frame">
+  <iframe
+    src="https://drive.google.com/file/d/1yRWoREe3IHq1PIoKvEbCWKp302vydrnu/preview"
+    title="Video del beneficiario"
+    allow="autoplay"
+    allowFullScreen
+  />
+</div>
+                <div className="video-caption"><span>Video del beneficiario</span></div>
               </div>
               <a className="document-card" href={srsDocumento} target="_blank" rel="noopener noreferrer"><span className="document-icon"><FileText size={26} /></span><span className="document-text"><small>02 / 02 · DOCUMENTACIÓN · V1.0</small><strong>Especificación de requisitos (SRS)</strong><span>Versión 1.0 del documento de requisitos, conforme a IEEE 830.</span></span><ArrowUpRight className="document-arrow" size={22} /></a>
             </div>

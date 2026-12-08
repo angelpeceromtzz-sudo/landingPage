@@ -11,6 +11,7 @@ import logoLobo from './assets/logo-lobo.svg';
 import fotoAngel from './assets/angel-natural.png';
 import fotoJorge from './assets/jorge.png';
 import fotoGustavo from './assets/gustavo-natural.png';
+import videoBeneficiario from './assets/beneficiary-video.mp4';
 import srsDocumento from './assets/SRS_ClubsUNID.pdf';
 import vistaInicio from './assets/screenshots/inicio.jpg';
 import vistaOferta from './assets/screenshots/oferta.jpg';
@@ -306,13 +307,11 @@ export default function LandingPage() {
               <div className="video-card">
                 <div className="video-heading"><span><span className="small-dot" /> VIDEO DEL BENEFICIARIO</span><span>01 / 02</span></div>
                 <div className="video-frame">
-  <iframe
-    src="https://drive.google.com/file/d/1yRWoREe3IHq1PIoKvEbCWKp302vydrnu/preview"
-    title="Video del beneficiario"
-    allow="autoplay"
-    allowFullScreen
-  />
-</div>
+                  <video className="beneficiary-video" controls preload="metadata" playsInline aria-label="Video del beneficiario">
+                    <source src={videoBeneficiario} type="video/mp4" />
+                    Tu navegador no puede reproducir este video.
+                  </video>
+                </div>
                 <div className="video-caption"><span>Video del beneficiario</span></div>
               </div>
               <a className="document-card" href={srsDocumento} target="_blank" rel="noopener noreferrer"><span className="document-icon"><FileText size={26} /></span><span className="document-text"><small>02 / 02 · DOCUMENTACIÓN · V1.0</small><strong>Especificación de requisitos (SRS)</strong><span>Versión 1.0 del documento de requisitos, conforme a IEEE 830.</span></span><ArrowUpRight className="document-arrow" size={22} /></a>

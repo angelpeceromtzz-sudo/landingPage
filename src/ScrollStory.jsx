@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMotionValueEvent, useReducedMotion, useScroll, motion } from 'motion/react';
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
-import CONFIG from './config';
+import { ArrowDown } from 'lucide-react';
 import logoLobo from './assets/logo-lobo.svg';
 import vistaInicio from './assets/screenshots/inicio.jpg';
 import vistaCampus from './assets/screenshots/campus-campeche.jpg';
@@ -14,11 +13,19 @@ const mobileImages = ['inicio', 'campus-campeche', 'oferta', 'portal-campeche'].
   ['jpg', 'jpeg', 'png', 'webp'].map((extension) => mobileAssets[`./assets/screenshots/mobile/${name}.${extension}`]).find(Boolean)
 );
 const scenes = [
-  { eyebrow: '01 / EL IMPULSO', title: 'Una idea empieza a moverse.', text: 'El lobo marca el inicio de una comunidad que va más allá del aula.' },
-  { eyebrow: '02 / DESCUBRE', title: 'Encuentra tu lugar.', text: 'Explora lo que sucede en el campus y descubre nuevas formas de participar.' },
-  { eyebrow: '03 / CONECTA', title: 'Haz espacio para tus pasiones.', text: 'Clubes, actividades y experiencias reúnen a quienes comparten intereses.' },
-  { eyebrow: '04 / PARTICIPA', title: 'Entra a la comunidad.', text: 'El portal de Campeche lleva las oportunidades a un solo lugar.' },
+  { eyebrow: 'EL IMPULSO', title: 'Una idea empieza a moverse.', text: 'El lobo marca el inicio de una comunidad que va más allá del aula.' },
+  { eyebrow: 'DESCUBRE', title: 'Encuentra tu lugar.', text: 'Explora lo que sucede en el campus y descubre nuevas formas de participar.' },
+  { eyebrow: 'CONECTA', title: 'Haz espacio para tus pasiones.', text: 'Clubes, actividades y experiencias reúnen a quienes comparten intereses.' },
+  { eyebrow: 'PARTICIPA', title: 'Entra a la comunidad.', text: 'El portal de Campeche lleva las oportunidades a un solo lugar.' },
 ];
+
+function ProgressDots({ total, active }) {
+  return (
+    <span className="progress-dots" aria-hidden="true">
+      {Array.from({ length: total }, (_, index) => <i className={index <= active ? 'is-on' : ''} key={index} />)}
+    </span>
+  );
+}
 
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 const smooth = (start, end, value) => {
@@ -58,7 +65,11 @@ function drawSequence(canvas, loaded, progress) {
 
   const isMobile = width < 700;
   const isReadyImage = (image) => Boolean(image && image.naturalWidth > 0 && image.naturalHeight > 0);
-  const useMobileScreens = isMobile && loaded.mobileScreens.length === images.length && loaded.mobileScreens.every(isReadyImage);
+  const mobileScreens = loaded.mobileScreens;
+  const useMobileScreens = isMobile
+    && mobileScreens.length === images.length
+    && Object.keys(mobileScreens).length === images.length
+    && mobileScreens.every(isReadyImage);
   const sequenceScreens = useMobileScreens ? loaded.mobileScreens : loaded.screens;
   const ringX = isMobile ? width * .5 : width * .68;
   const ringY = isMobile ? height * .42 : height * .5;
@@ -84,8 +95,9 @@ function drawSequence(canvas, loaded, progress) {
   const reveal = smooth(.15, .32, frame);
   if (!reveal) return;
   let screenHeight = useMobileScreens ? Math.min(height * .53, 460) : 0;
-  const mobileAspect = useMobileScreens
-    ? loaded.mobileScreens[0].naturalWidth / loaded.mobileScreens[0].naturalHeight
+  const firstMobileScreen = useMobileScreens ? mobileScreens[0] : null;
+  const mobileAspect = firstMobileScreen && firstMobileScreen.naturalHeight
+    ? firstMobileScreen.naturalWidth / firstMobileScreen.naturalHeight
     : 9 / 16;
   let screenWidth = useMobileScreens ? screenHeight * mobileAspect : Math.min(width * (isMobile ? .89 : .58), 850);
   if (!useMobileScreens) {
@@ -162,10 +174,11 @@ export default function ScrollStory() {
   useEffect(() => {
     if (reduceMotion) return undefined;
     let cancelled = false;
+    const mobileSources = mobileImages.filter(Boolean);
     const sources = [
       { source: logoLobo, type: 'logo' },
       ...images.map((source, imageIndex) => ({ source, type: 'desktop', imageIndex })),
-      ...mobileImages.flatMap((source, imageIndex) => source ? [{ source, type: 'mobile', imageIndex }] : []),
+      ...mobileSources.map((source, imageIndex) => ({ source, type: 'mobile', imageIndex })),
     ];
     const loaded = sources.map(({ source, type, imageIndex }) => {
       const image = new Image();
@@ -204,7 +217,7 @@ export default function ScrollStory() {
     return (
       <section className="scroll-story story-static" aria-label="Recorrido de Clubs UNID">
         <div className="container story-static-layout">
-          <div><span className="story-kicker">DEL SPLASH AL PORTAL</span><h2>Una comunidad en movimiento.</h2><p>Descubre el campus, encuentra actividades y participa desde el portal de Clubs UNID.</p><a href={`${CONFIG.SPA}campus/campeche/portal`} target="_blank" rel="noopener noreferrer">Abrir el portal <ArrowUpRight size={17} /></a></div>
+          <div><span className="story-kicker">DEL SPLASH AL PORTAL</span><h2>Una comunidad en movimiento.</h2><p>Descubre el campus, encuentra actividades y participa desde el portal de Clubs UNID.</p></div>
           <picture>
             {mobileImages[3] && <source media="(max-width: 700px)" srcSet={mobileImages[3]} />}
             <img src={vistaPortal} alt="Portal real de Clubs UNID Campus Campeche" />
@@ -224,9 +237,8 @@ export default function ScrollStory() {
             <span className="story-kicker">{scene.eyebrow}</span>
             <h2>{scene.title}</h2>
             <p>{scene.text}</p>
-            {sceneIndex === 3 && <a className="story-link" href={`${CONFIG.SPA}campus/campeche/portal`} target="_blank" rel="noopener noreferrer">Abrir el portal <ArrowUpRight size={17} /></a>}
           </div>
-          <div className="story-bottom"><span>CLUBS UNID / UNA COMUNIDAD EN MOVIMIENTO</span><span>{sceneIndex + 1} / 04 <ArrowDown size={15} /></span></div>
+          <div className="story-bottom"><span>CLUBS UNID / UNA COMUNIDAD EN MOVIMIENTO</span><span><ProgressDots total={4} active={sceneIndex} /><ArrowDown size={15} /></span></div>
         </div>
         <motion.div className="story-progress" style={{ scaleX: scrollYProgress }} />
       </div>

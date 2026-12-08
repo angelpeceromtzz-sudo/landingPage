@@ -102,9 +102,49 @@ const productViews = [
 
 function Header() {
   const [open, setOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [overFullScreen, setOverFullScreen] = useState(false);
+  const lastScrollY = useRef(0);
+  const reduceMotion = useReducedMotion();
+  const { scrollY } = useScroll();
   const close = () => setOpen(false);
+
+  useEffect(() => {
+    const targets = [...document.querySelectorAll('.scroll-story')];
+    if (window.matchMedia('(min-width: 801px)').matches) {
+      targets.push(...document.querySelectorAll('.steps-scroll'));
+    }
+    if (!targets.length) return undefined;
+    const active = new Set();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) active.add(entry.target);
+        else active.delete(entry.target);
+      });
+      setOverFullScreen(active.size > 0);
+    }, { rootMargin: '0px 0px -85% 0px' });
+    targets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
+  }, []);
+
+  useMotionValueEvent(scrollY, 'change', (value) => {
+    if (value < 60) {
+      setHidden(false);
+      lastScrollY.current = value;
+      return;
+    }
+    if (Math.abs(value - lastScrollY.current) < 4) return;
+    setHidden(value > lastScrollY.current);
+    lastScrollY.current = value;
+  });
+
+  const isHidden = hidden || overFullScreen;
   return (
-    <header className="site-header">
+    <motion.header
+      className="site-header"
+      animate={{ y: isHidden ? '-100%' : '0%' }}
+      transition={reduceMotion ? { duration: 0 } : { duration: .32, ease: [0.4, 0, 0.2, 1] }}
+    >
       <div className="container nav-shell">
         <a className="brand" href="#inicio" onClick={close} aria-label="Clubs UNID, ir al inicio">
           <span className="brand-mark"><img src={logoLobo} alt="" /></span>
@@ -116,11 +156,12 @@ function Header() {
           <a href="#equipo" onClick={close}>El equipo</a>
           <a href="#recursos" onClick={close}>Recursos</a>
         </nav>
-        <button className="menu-toggle" type="button" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? <X size={23} /> : <Menu size={23} />}
+        <button className={'menu-toggle ' + (open ? 'is-open' : '')} type="button" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={open} onClick={() => setOpen(!open)}>
+          <span className="menu-icon menu-icon-closed" aria-hidden="true"><Menu size={23} /></span>
+          <span className="menu-icon menu-icon-open" aria-hidden="true"><X size={23} /></span>
         </button>
       </div>
-    </header>
+    </motion.header>
   );
 }
 
